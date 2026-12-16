@@ -37,3 +37,16 @@ python scripts/seed_seoul_rooms.py --verify
 
 함수 코드는 `python scripts/seed_seoul_rooms.py --edge-out supabase/functions/seed-room-posters/index.ts` 로 다시 만든다
 (템플릿: `scripts/seed_room_posters.template.ts`).
+
+## 적용 기록
+
+2026-12-16, 운영 DB (Supabase MCP 로 적용)
+
+- SQL: `sql/007_seed_seoul_rooms.sql` 과 같은 로직을 VALUES 형태로 줄여 실행
+  - 지점 15 → 36 (+21). 나머지 9곳은 기존 지점과 같아서 기존 지점에 테마를 붙임
+  - 테마 19 → 111 (+92). 기존 테마와 겹친 12개는 건너뜀
+- 포스터: `seed-room-posters` 함수가 커밋 e75b00b 의 매니페스트 103개를 처리
+  - 성공 90, 건너뜀 12(테마 행 없음 = 위에서 건너뛴 테마), 실패 1
+  - 실패: 단편선 성수 / 존재할 자격. 원본이 약 5MB 라 버킷 5MB 제한에 걸림. 포스터 없이 남아 있음
+  - 제로월드 강남점 / 제로: 원래 포스터 URL 이 없어 포스터 없음
+- `seed-room-posters` 함수는 같은 이름의 410 스텁으로 다시 배포해 무력화함
