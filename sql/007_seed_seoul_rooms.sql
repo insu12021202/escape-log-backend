@@ -1,9 +1,10 @@
 -- 서울 방탈출 지점·테마 일괄 등록 (포스터 없이 행만). 생성: scripts/seed_seoul_rooms.py --sql-out
--- 멱등: 같은 이름(공백·끝의 "점"·대소문자·Ⅰ~Ⅴ 무시)의 지점/테마가 있으면 건너뛴다.
+-- 멱등: 같은 이름(대소문자·로마 숫자·괄호 병기·공백·문장부호·끝의 "점" 무시)의 지점/테마가 있으면 건너뛴다.
 -- 포스터는 이 SQL 뒤에 scripts/seed_seoul_rooms.py 를 돌리면 이 SQL 로 만든 행에만 붙는다.
 
 create or replace function pg_temp.seed_norm(s text) returns text language sql immutable as $$
-  select regexp_replace(lower(regexp_replace(translate(coalesce(s, ''), 'ⅠⅡⅢⅣⅤ', '12345'), '\s+', '', 'g')), '점$', '')
+  select regexp_replace(regexp_replace(regexp_replace(lower(translate(coalesce(s, ''), 'ⅠⅡⅢⅣⅤⅥⅦⅧⅨ', '123456789')),
+    '\([^)]*\)', '', 'g'), '[^0-9a-z가-힣一-鿿]', '', 'g'), '점$', '')
 $$;
 
 begin;
@@ -62,46 +63,46 @@ where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
 
 -- 키이스케이프 LOG_IN 1 (강남)
 insert into public.vendors (id, name, region, created_by)
-select '81e479a3-04c8-5613-b2c0-ce938872525e'::uuid, '키이스케이프 LOG_IN 1', '강남', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select 'a0664021-1fff-5ee7-9ba0-bd7a3c71c2ec'::uuid, '키이스케이프 LOG_IN 1', '강남', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 where not exists (select 1 from public.vendors where pg_temp.seed_norm(name) = pg_temp.seed_norm('키이스케이프 LOG_IN 1'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '774675e2-d045-5026-926d-aa723bc48271'::uuid, vv.id, 'FOR FREE', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '34f541b2-5a65-5d84-adc3-72acbdf1746f'::uuid, vv.id, 'FOR FREE', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('키이스케이프 LOG_IN 1')
-      order by (id = '81e479a3-04c8-5613-b2c0-ce938872525e'::uuid) desc, created_at limit 1) vv
+      order by (id = 'a0664021-1fff-5ee7-9ba0-bd7a3c71c2ec'::uuid) desc, created_at limit 1) vv
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('FOR FREE'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '3625a289-9be7-5e0c-ba38-4bca9927bac0'::uuid, vv.id, '머니머니패키지', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select 'b4935fe1-54e7-5e53-a5c4-94711020e046'::uuid, vv.id, '머니머니패키지', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('키이스케이프 LOG_IN 1')
-      order by (id = '81e479a3-04c8-5613-b2c0-ce938872525e'::uuid) desc, created_at limit 1) vv
+      order by (id = 'a0664021-1fff-5ee7-9ba0-bd7a3c71c2ec'::uuid) desc, created_at limit 1) vv
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('머니머니패키지'));
 
 -- 키이스케이프 LOG_IN 2 (강남)
 insert into public.vendors (id, name, region, created_by)
-select 'dc0870f1-a18d-59d1-bc84-aff6c5bb8c7d'::uuid, '키이스케이프 LOG_IN 2', '강남', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '0dce2ea0-31b7-54ab-8e2b-40894c0c778b'::uuid, '키이스케이프 LOG_IN 2', '강남', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 where not exists (select 1 from public.vendors where pg_temp.seed_norm(name) = pg_temp.seed_norm('키이스케이프 LOG_IN 2'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '9ee96c24-305d-5c22-a348-33a04f04a7d8'::uuid, vv.id, 'NOT MONKEY PROJECT', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '7e27c80f-2778-5cd2-b3b2-be27fe4a69ef'::uuid, vv.id, 'NOT MONKEY PROJECT', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('키이스케이프 LOG_IN 2')
-      order by (id = 'dc0870f1-a18d-59d1-bc84-aff6c5bb8c7d'::uuid) desc, created_at limit 1) vv
+      order by (id = '0dce2ea0-31b7-54ab-8e2b-40894c0c778b'::uuid) desc, created_at limit 1) vv
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('NOT MONKEY PROJECT'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '79553d0a-eb3d-558b-a9a3-ed8730e7bca0'::uuid, vv.id, 'A GENTLE MONDAY', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '01b57ec1-3094-52c9-8954-2bce651a1e93'::uuid, vv.id, 'A GENTLE MONDAY', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('키이스케이프 LOG_IN 2')
-      order by (id = 'dc0870f1-a18d-59d1-bc84-aff6c5bb8c7d'::uuid) desc, created_at limit 1) vv
+      order by (id = '0dce2ea0-31b7-54ab-8e2b-40894c0c778b'::uuid) desc, created_at limit 1) vv
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('A GENTLE MONDAY'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '62502310-c625-5b81-81fd-f6546b74f9a5'::uuid, vv.id, 'BACK TO THE SCENE+', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '8eb08c8f-96da-5656-ab1a-5296d38f9a0c'::uuid, vv.id, 'BACK TO THE SCENE+', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('키이스케이프 LOG_IN 2')
-      order by (id = 'dc0870f1-a18d-59d1-bc84-aff6c5bb8c7d'::uuid) desc, created_at limit 1) vv
+      order by (id = '0dce2ea0-31b7-54ab-8e2b-40894c0c778b'::uuid) desc, created_at limit 1) vv
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('BACK TO THE SCENE+'));
 
@@ -150,25 +151,6 @@ from (select id from public.vendors
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('US'));
 
--- 키이스케이프 더오름 (강남)
-insert into public.vendors (id, name, region, created_by)
-select '0bb09d63-70b8-5e8b-9b07-f1519927eac8'::uuid, '키이스케이프 더오름', '강남', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
-where not exists (select 1 from public.vendors where pg_temp.seed_norm(name) = pg_temp.seed_norm('키이스케이프 더오름'));
-insert into public.rooms (id, vendor_id, theme_name, created_by)
-select 'bda84a20-81f1-5e30-b9d9-e434b3e34d58'::uuid, vv.id, '엔제리오', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
-from (select id from public.vendors
-      where pg_temp.seed_norm(name) = pg_temp.seed_norm('키이스케이프 더오름')
-      order by (id = '0bb09d63-70b8-5e8b-9b07-f1519927eac8'::uuid) desc, created_at limit 1) vv
-where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
-                  and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('엔제리오'));
-insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '30da9523-dc3a-50ab-9a77-27e4f8920305'::uuid, vv.id, '네드', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
-from (select id from public.vendors
-      where pg_temp.seed_norm(name) = pg_temp.seed_norm('키이스케이프 더오름')
-      order by (id = '0bb09d63-70b8-5e8b-9b07-f1519927eac8'::uuid) desc, created_at limit 1) vv
-where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
-                  and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('네드'));
-
 -- 키이스케이프 강남점 (강남)
 insert into public.vendors (id, name, region, created_by)
 select '9ca2151d-27db-520a-a400-5b419471d9b0'::uuid, '키이스케이프 강남점', '강남', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
@@ -200,7 +182,7 @@ insert into public.vendors (id, name, region, created_by)
 select 'c0520d31-75bc-5e6b-a586-d4d54f39bd3c'::uuid, '키이스케이프 홍대점', '홍대', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 where not exists (select 1 from public.vendors where pg_temp.seed_norm(name) = pg_temp.seed_norm('키이스케이프 홍대점'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '9d3c13c9-3c72-5ba3-b38a-10fd714e8ef4'::uuid, vv.id, '삐릿-뽀', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '94993a25-1513-58de-b37e-3ad74ba74e66'::uuid, vv.id, '삐릿-뽀', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('키이스케이프 홍대점')
       order by (id = 'c0520d31-75bc-5e6b-a586-d4d54f39bd3c'::uuid) desc, created_at limit 1) vv
@@ -233,7 +215,7 @@ from (select id from public.vendors
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('오늘 나는'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '092bbcf6-29c6-5a09-a8d9-2c576e0caa5e'::uuid, vv.id, '사라진 보물 : 대저택의 비밀', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '7d20961a-cc57-5187-a7e0-8522922960fb'::uuid, vv.id, '사라진 보물 : 대저택의 비밀', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('비트포비아 홍대던전')
       order by (id = '3ab28650-d585-50eb-8a7b-be17a5cf4ba1'::uuid) desc, created_at limit 1) vv
@@ -259,14 +241,14 @@ insert into public.vendors (id, name, region, created_by)
 select '92037abb-e9b0-5b25-a42b-fd02d201c267'::uuid, '비트포비아 던전101', '홍대', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 where not exists (select 1 from public.vendors where pg_temp.seed_norm(name) = pg_temp.seed_norm('비트포비아 던전101'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '19aad1b5-572f-506a-809e-0baaea6f44ad'::uuid, vv.id, '화생설화 : Blooming', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '8c6fe0d0-b640-5dfd-b592-1777622880d9'::uuid, vv.id, '화생설화 : Blooming', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('비트포비아 던전101')
       order by (id = '92037abb-e9b0-5b25-a42b-fd02d201c267'::uuid) desc, created_at limit 1) vv
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('화생설화 : Blooming'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '12149def-7eb3-59b6-904b-a86ce51786b3'::uuid, vv.id, 'LET’S PLAY TOGETHER', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select 'bb129aa3-a81f-5e7f-b0a5-e20f86dab01f'::uuid, vv.id, 'LET’S PLAY TOGETHER', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('비트포비아 던전101')
       order by (id = '92037abb-e9b0-5b25-a42b-fd02d201c267'::uuid) desc, created_at limit 1) vv
@@ -332,7 +314,7 @@ from (select id from public.vendors
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('대호시장 살인사건'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select 'b5ab90ef-87bf-55f0-8279-4e43619b12e5'::uuid, vv.id, 'LOST KINGDOM : 잊혀진 전설', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '3744c93a-b8d8-5d4c-84e0-3b5afc294a3d'::uuid, vv.id, 'LOST KINGDOM : 잊혀진 전설', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('비트포비아 강남던전')
       order by (id = '43a7b7de-7025-5efe-9250-e234446a1ed2'::uuid) desc, created_at limit 1) vv
@@ -365,7 +347,7 @@ from (select id from public.vendors
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('MAYDAY'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '11565fd2-1875-5819-a406-acf08851c9f9'::uuid, vv.id, 'LOST KINGDOM2 : 대탐험의 시작', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select 'c396df6f-7569-5bb8-81d6-258fd78bf40c'::uuid, vv.id, 'LOST KINGDOM2 : 대탐험의 시작', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('비트포비아 강남던전2')
       order by (id = '9f391475-573f-5e39-89c5-e166018c2020'::uuid) desc, created_at limit 1) vv
@@ -403,7 +385,7 @@ from (select id from public.vendors
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('데스티니 앤드 타로'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '03add2f8-8b0a-5818-b04a-3e69c9955235'::uuid, vv.id, '響 : 향', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '20fc50b1-c9f1-55ea-8530-2925f5be855c'::uuid, vv.id, '響 : 향', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('비트포비아 던전스텔라')
       order by (id = '9cec1c7d-9816-56f5-af9f-cc0367e23dd1'::uuid) desc, created_at limit 1) vv
@@ -443,7 +425,7 @@ from (select id from public.vendors
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('썸'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '5d28471a-f44d-570a-b38d-7aa377c14d26'::uuid, vv.id, 'MONSTER:10800', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select 'e25fa237-0a71-5266-a06c-3925bafc5640'::uuid, vv.id, 'MONSTER:10800', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('넥스트에디션 건대1호점')
       order by (id = '482a0f9a-8fed-5e2b-89a2-19e71dbe9a4d'::uuid) desc, created_at limit 1) vv
@@ -483,7 +465,7 @@ from (select id from public.vendors
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('빛을 구해줘'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '274bdddb-46ed-50cd-98ed-3843482f4b7b'::uuid, vv.id, 'Make-up', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '5d30ec38-1588-5b4f-bb40-e57d673590a4'::uuid, vv.id, 'Make-up', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('넥스트에디션 건대2호점')
       order by (id = 'b764fa2a-94a3-54ff-af98-b4741fd5597d'::uuid) desc, created_at limit 1) vv
@@ -504,7 +486,7 @@ from (select id from public.vendors
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('방탈출 아카데미'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select 'b3c3a64f-b2fb-5fb2-9015-0c699ac42dee'::uuid, vv.id, '어제, 그리고 오늘', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '0e507fbf-2fa0-5ec7-8117-f2434e8d0e3e'::uuid, vv.id, '어제, 그리고 오늘', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('넥스트에디션 건대2호점')
       order by (id = 'b764fa2a-94a3-54ff-af98-b4741fd5597d'::uuid) desc, created_at limit 1) vv
@@ -516,7 +498,7 @@ insert into public.vendors (id, name, region, created_by)
 select 'f8caa2e5-18f3-5eb2-a520-07bdefe5019f'::uuid, '넥스트에디션 건대 보네르관', '건대', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 where not exists (select 1 from public.vendors where pg_temp.seed_norm(name) = pg_temp.seed_norm('넥스트에디션 건대 보네르관'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '476043f3-3a53-59a0-a00e-3e3907da27e9'::uuid, vv.id, '세렌디피티(SERENDIPITY)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '1efea9e5-9072-590a-8b4e-0305808f1a28'::uuid, vv.id, '세렌디피티(SERENDIPITY)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('넥스트에디션 건대 보네르관')
       order by (id = 'f8caa2e5-18f3-5eb2-a520-07bdefe5019f'::uuid) desc, created_at limit 1) vv
@@ -549,7 +531,7 @@ from (select id from public.vendors
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('LOVER'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '028109f4-a65c-5438-8e3d-e7d1d1235f39'::uuid, vv.id, '씨프?? XX!!', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select 'f6872ef9-fc5e-5c42-a984-67b589291111'::uuid, vv.id, '씨프?? XX!!', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('넥스트에디션 신림점')
       order by (id = '93fad2e1-4bfc-5aba-b310-69d3708ebe7a'::uuid) desc, created_at limit 1) vv
@@ -589,7 +571,7 @@ from (select id from public.vendors
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('락 페스티벌'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select 'd768d29b-dad7-5be9-9ec7-6a5121c91c28'::uuid, vv.id, '데.코.연 (데이트 코스 연구회)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '177cdf8f-9663-54f6-8262-8bdf69a77e8e'::uuid, vv.id, '데.코.연 (데이트 코스 연구회)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('넥스트에디션 잠실점')
       order by (id = '8695691a-356d-5d0c-92b0-81984ce1e95b'::uuid) desc, created_at limit 1) vv
@@ -650,14 +632,14 @@ from (select id from public.vendors
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('DONE'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '72d36713-c23a-503a-ac98-e6cfc1bd3dcb'::uuid, vv.id, '포레스트 (FORREST)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select 'e3dfb9f9-1d3a-56cc-b0c4-3c3653e02196'::uuid, vv.id, '포레스트 (FORREST)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('제로월드 강남점')
       order by (id = 'ddbe7d17-ce38-5ce2-92a0-0feca05a5f0c'::uuid) desc, created_at limit 1) vv
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('포레스트 (FORREST)'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '60892bcf-57d2-58ae-973a-615579984dfa'::uuid, vv.id, '헐!', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '3a796602-6c79-57d8-97f3-600a0f71bdb7'::uuid, vv.id, '헐!', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('제로월드 강남점')
       order by (id = 'ddbe7d17-ce38-5ce2-92a0-0feca05a5f0c'::uuid) desc, created_at limit 1) vv
@@ -676,7 +658,7 @@ insert into public.vendors (id, name, region, created_by)
 select '669a59d0-bf6d-56a8-8c15-f57c52153938'::uuid, '제로월드 홍대점', '홍대', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 where not exists (select 1 from public.vendors where pg_temp.seed_norm(name) = pg_temp.seed_norm('제로월드 홍대점'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '51f4b596-cfe8-5876-9c35-316e4729c938'::uuid, vv.id, '사랑...하는...감?', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '2aee41ae-9a69-5297-af7d-98be3f3f7792'::uuid, vv.id, '사랑...하는...감?', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('제로월드 홍대점')
       order by (id = '669a59d0-bf6d-56a8-8c15-f57c52153938'::uuid) desc, created_at limit 1) vv
@@ -716,14 +698,14 @@ insert into public.vendors (id, name, region, created_by)
 select '3bdd4c02-c61f-54a5-bfd7-8e3524a67e09'::uuid, '제로월드 다이브 건대점', '건대', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 where not exists (select 1 from public.vendors where pg_temp.seed_norm(name) = pg_temp.seed_norm('제로월드 다이브 건대점'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '1a48ab3f-ba93-5ab7-a1c4-449a1115afc2'::uuid, vv.id, '인터뷰 (INTERVIEW)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select 'f82535ab-eed5-59ff-a325-dfc6296ffd0c'::uuid, vv.id, '인터뷰 (INTERVIEW)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('제로월드 다이브 건대점')
       order by (id = '3bdd4c02-c61f-54a5-bfd7-8e3524a67e09'::uuid) desc, created_at limit 1) vv
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('인터뷰 (INTERVIEW)'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select 'e3a4f393-ae3e-598d-9264-6f2d3125334b'::uuid, vv.id, '오르골 (ORGEL)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '0f8d95e7-4910-517b-a952-8f3d8bbee156'::uuid, vv.id, '오르골 (ORGEL)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
       where pg_temp.seed_norm(name) = pg_temp.seed_norm('제로월드 다이브 건대점')
       order by (id = '3bdd4c02-c61f-54a5-bfd7-8e3524a67e09'::uuid) desc, created_at limit 1) vv
@@ -737,43 +719,36 @@ from (select id from public.vendors
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('타쿠의 심야괴담'));
 
--- 룸즈에이 강남점 (강남)
+-- 룸즈에이 (강남)
 insert into public.vendors (id, name, region, created_by)
-select '63ce236b-7300-5b05-a52e-be8c91c5dbd1'::uuid, '룸즈에이 강남점', '강남', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
-where not exists (select 1 from public.vendors where pg_temp.seed_norm(name) = pg_temp.seed_norm('룸즈에이 강남점'));
+select '09bc4027-6de2-534c-aff5-ff7bf378b2e5'::uuid, '룸즈에이', '강남', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+where not exists (select 1 from public.vendors where pg_temp.seed_norm(name) = pg_temp.seed_norm('룸즈에이'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '3cf7820b-0706-58a0-9c87-fde803f2d3a9'::uuid, vv.id, '메가 게임 (MEGA GAME)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '8331537b-30b1-5dcd-8d13-a28b3ab6fe49'::uuid, vv.id, '메가 게임 (MEGA GAME)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
-      where pg_temp.seed_norm(name) = pg_temp.seed_norm('룸즈에이 강남점')
-      order by (id = '63ce236b-7300-5b05-a52e-be8c91c5dbd1'::uuid) desc, created_at limit 1) vv
+      where pg_temp.seed_norm(name) = pg_temp.seed_norm('룸즈에이')
+      order by (id = '09bc4027-6de2-534c-aff5-ff7bf378b2e5'::uuid) desc, created_at limit 1) vv
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('메가 게임 (MEGA GAME)'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '35ebd9f3-c4e8-50d2-ac07-154e14987ae3'::uuid, vv.id, '쎄비지 (SAVAGE)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '55528321-c265-58f5-959e-9ec1d960ebad'::uuid, vv.id, '비틀배틀-퍼플 (BEETLE BATTLE)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
-      where pg_temp.seed_norm(name) = pg_temp.seed_norm('룸즈에이 강남점')
-      order by (id = '63ce236b-7300-5b05-a52e-be8c91c5dbd1'::uuid) desc, created_at limit 1) vv
-where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
-                  and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('쎄비지 (SAVAGE)'));
-insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '1d97e3d6-68a5-5d89-9e93-1ae5245a02fd'::uuid, vv.id, '비틀배틀-퍼플 (BEETLE BATTLE)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
-from (select id from public.vendors
-      where pg_temp.seed_norm(name) = pg_temp.seed_norm('룸즈에이 강남점')
-      order by (id = '63ce236b-7300-5b05-a52e-be8c91c5dbd1'::uuid) desc, created_at limit 1) vv
+      where pg_temp.seed_norm(name) = pg_temp.seed_norm('룸즈에이')
+      order by (id = '09bc4027-6de2-534c-aff5-ff7bf378b2e5'::uuid) desc, created_at limit 1) vv
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('비틀배틀-퍼플 (BEETLE BATTLE)'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select '1f850a91-3532-5de7-b6d2-8dadce7916a9'::uuid, vv.id, 'GALAXY HYPRESS (갤럭시 하이프리스)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select 'c4053471-a01c-5602-95d6-d15a8ddd435a'::uuid, vv.id, 'GALAXY HYPRESS (갤럭시 하이프리스)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
-      where pg_temp.seed_norm(name) = pg_temp.seed_norm('룸즈에이 강남점')
-      order by (id = '63ce236b-7300-5b05-a52e-be8c91c5dbd1'::uuid) desc, created_at limit 1) vv
+      where pg_temp.seed_norm(name) = pg_temp.seed_norm('룸즈에이')
+      order by (id = '09bc4027-6de2-534c-aff5-ff7bf378b2e5'::uuid) desc, created_at limit 1) vv
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('GALAXY HYPRESS (갤럭시 하이프리스)'));
 insert into public.rooms (id, vendor_id, theme_name, created_by)
-select 'e7575a54-6dae-5786-af0d-66ca9f7cb21a'::uuid, vv.id, '33: DOOR RUN (도어런)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
+select '075476ca-0d68-5b30-be8c-80dad6a0dd42'::uuid, vv.id, '33: DOOR RUN (도어런)', 'f8875a0a-3911-431b-a8bf-6b92077be264'::uuid
 from (select id from public.vendors
-      where pg_temp.seed_norm(name) = pg_temp.seed_norm('룸즈에이 강남점')
-      order by (id = '63ce236b-7300-5b05-a52e-be8c91c5dbd1'::uuid) desc, created_at limit 1) vv
+      where pg_temp.seed_norm(name) = pg_temp.seed_norm('룸즈에이')
+      order by (id = '09bc4027-6de2-534c-aff5-ff7bf378b2e5'::uuid) desc, created_at limit 1) vv
 where not exists (select 1 from public.rooms r where r.vendor_id = vv.id
                   and pg_temp.seed_norm(r.theme_name) = pg_temp.seed_norm('33: DOOR RUN (도어런)'));
 

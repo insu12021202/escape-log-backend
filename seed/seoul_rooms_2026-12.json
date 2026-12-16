@@ -116,22 +116,6 @@
     },
     {
       "brand": "키이스케이프",
-      "name": "키이스케이프 더오름",
-      "region": "강남",
-      "source_url": "https://www.keyescape.com/works.php",
-      "themes": [
-        {
-          "name": "엔제리오",
-          "poster_url": "https://d1kqa23lh2nxjx.cloudfront.net/file/theme_info/%EC%97%94%EC%A0%9C%EB%A6%AC%EC%98%A4_size%20down.png"
-        },
-        {
-          "name": "네드",
-          "poster_url": "https://d1kqa23lh2nxjx.cloudfront.net/file/theme_info/%EB%84%A4%EB%93%9C__sizedown.png"
-        }
-      ]
-    },
-    {
-      "brand": "키이스케이프",
       "name": "키이스케이프 강남점",
       "region": "강남",
       "source_url": "https://www.keyescape.com/works.php",
@@ -544,17 +528,13 @@
     },
     {
       "brand": "룸즈에이",
-      "name": "룸즈에이 강남점",
+      "name": "룸즈에이",
       "region": "강남",
       "source_url": "https://roomsa.co.kr/reservation",
       "themes": [
         {
           "name": "메가 게임 (MEGA GAME)",
           "poster_url": "https://i.postimg.cc/52zQP5Vw/megagame.jpg"
-        },
-        {
-          "name": "쎄비지 (SAVAGE)",
-          "poster_url": "https://i.postimg.cc/ncmZLQXz/image.jpg"
         },
         {
           "name": "비틀배틀-퍼플 (BEETLE BATTLE)",
@@ -714,6 +694,16 @@
       "brand": "오늘의한페이지",
       "item": "전체",
       "reason": "공식 사이트를 찾지 못함"
+    },
+    {
+      "brand": "키이스케이프",
+      "item": "더오름 (엔제리오·네드)",
+      "reason": "기존 지점 \"키이스케이프 더오름점\"(엔젤리오)·\"키이스케이프 강남 더오름\"(NERD)과 같은 테마의 다른 표기"
+    },
+    {
+      "brand": "룸즈에이",
+      "item": "강남점 쎄비지 (SAVAGE)",
+      "reason": "기존 지점 \"룸즈에이\"의 \"쎄비지\"와 같은 테마. 강남점 나머지 테마는 기존 \"룸즈에이\" 지점에 붙임"
     },
     {
       "brand": "제로월드",

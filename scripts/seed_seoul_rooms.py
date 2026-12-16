@@ -6,7 +6,7 @@
 
 하는 일
   1. vendors / rooms 를 전부 읽어 이미 있는 지점·테마를 건너뛴다.
-     비교는 공백·끝의 "점"·대소문자·로마 숫자(Ⅲ→3)를 무시한다.
+     비교는 대소문자·로마 숫자(Ⅲ→3)·괄호 안 병기·공백·문장부호·끝의 "점"을 무시한다.
   2. 없는 지점을 넣는다 (created_by = 소유자 계정).
   3. 없는 테마마다 포스터를 받아 room-posters 버킷의 <room_id>/<epoch_ms>.<png|jpg> 에 올리고
      poster_path 를 채워 rooms 에 넣는다.
@@ -56,9 +56,10 @@ ROMAN = str.maketrans({'Ⅰ': '1', 'Ⅱ': '2', 'Ⅲ': '3', 'Ⅳ': '4', 'Ⅴ': '5
 
 
 def norm(s: str) -> str:
-    """공백·끝의 '점'·대소문자·로마 숫자 무시"""
-    s = (s or '').translate(ROMAN)
-    s = re.sub(r'\s+', '', s).lower()
+    """표기 차이 무시: 로마 숫자(Ⅲ→3), 대소문자, 괄호 안 병기, 공백·문장부호, 끝의 '점'"""
+    s = (s or '').translate(ROMAN).lower()
+    s = re.sub(r'\([^)]*\)', '', s)
+    s = re.sub(r'[^0-9a-z가-힣\u4e00-\u9fff]', '', s)
     return re.sub(r'점$', '', s)
 
 
@@ -179,11 +180,12 @@ def load(path):
 def write_sql(vendors, owner, out):
     lines = [
         '-- 서울 방탈출 지점·테마 일괄 등록 (포스터 없이 행만). 생성: scripts/seed_seoul_rooms.py --sql-out',
-        '-- 멱등: 같은 이름(공백·끝의 "점"·대소문자·Ⅰ~Ⅴ 무시)의 지점/테마가 있으면 건너뛴다.',
+        '-- 멱등: 같은 이름(대소문자·로마 숫자·괄호 병기·공백·문장부호·끝의 "점" 무시)의 지점/테마가 있으면 건너뛴다.',
         '-- 포스터는 이 SQL 뒤에 scripts/seed_seoul_rooms.py 를 돌리면 이 SQL 로 만든 행에만 붙는다.',
         '',
         'create or replace function pg_temp.seed_norm(s text) returns text language sql immutable as $$',
-        "  select regexp_replace(lower(regexp_replace(translate(coalesce(s, ''), 'ⅠⅡⅢⅣⅤ', '12345'), '\\s+', '', 'g')), '점$', '')",
+        "  select regexp_replace(regexp_replace(regexp_replace(lower(translate(coalesce(s, ''), 'ⅠⅡⅢⅣⅤⅥⅦⅧⅨ', '123456789')),",
+        "    '\\([^)]*\\)', '', 'g'), '[^0-9a-z가-힣一-鿿]', '', 'g'), '점$', '')",
         '$$;',
         '',
         'begin;',
@@ -212,12 +214,47 @@ def write_sql(vendors, owner, out):
     print(f'SQL 생성: {out}')
 
 
+def sniff_ext(url: str) -> str:
+    """앞 16바이트로 이미지 형식 판별 (Edge Function 은 변환하지 않으므로 원본 형식 그대로 저장)"""
+    req = urllib.request.Request(url, headers={'User-Agent': UA, 'Range': 'bytes=0-15'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        b = r.read(16)
+    if b[:8] == b'\x89PNG\r\n\x1a\n':
+        return 'png'
+    if b[:3] == b'\xff\xd8\xff':
+        return 'jpg'
+    if b[:4] == b'RIFF' and b[8:12] == b'WEBP':
+        return 'webp'
+    raise RuntimeError(f'알 수 없는 이미지 형식: {url}')
+
+
+def write_edge(vendors, out):
+    tpl = Path(__file__).resolve().parent / 'seed_room_posters.template.ts'
+    base = int(time.time() * 1000)
+    items = []
+    for v in vendors:
+        for t in v['themes']:
+            if not t.get('poster_url'):
+                continue
+            rid = room_uuid(v['name'], t['name'])
+            ext = sniff_ext(t['poster_url'])
+            time.sleep(REQUEST_GAP_SEC)
+            items.append(dict(room_id=rid, theme=f"{v['name']} / {t['name']}", poster_url=t['poster_url'],
+                              path=f'{rid}/{base + len(items)}.{ext}'))
+    body = tpl.read_text(encoding='utf-8').replace(
+        '/*__MANIFEST__*/[]', json.dumps(items, ensure_ascii=False, indent=2))
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    Path(out).write_text(body, encoding='utf-8')
+    print(f'Edge Function 생성: {out} (포스터 {len(items)}개)')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--data', default=str(DEFAULT_DATA))
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--verify', action='store_true')
     ap.add_argument('--sql-out')
+    ap.add_argument('--edge-out', help='포스터 업로드용 Edge Function(index.ts) 생성 경로')
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding='utf-8')
 
@@ -226,6 +263,9 @@ def main():
 
     if a.sql_out:
         write_sql(vendors, owner, a.sql_out)
+        return
+    if a.edge_out:
+        write_edge(vendors, a.edge_out)
         return
 
     url, key = os.environ.get('SUPABASE_URL'), os.environ.get('SUPABASE_SERVICE_ROLE_KEY')
